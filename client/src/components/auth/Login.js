@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Formik, Form } from "formik";
-import { GoogleLogin } from "react-google-login";
+import { GoogleLogin } from "@react-oauth/google";
 import * as Yup from "yup";
 import { MyTextField } from "../builder/specialFeilds";
 import { Box, Button, Container, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Grid, TextField, Typography } from "@mui/material";
@@ -13,13 +13,12 @@ import { forgotPassword, login, googleLogin, orcidLogIn } from "../../slices/acc
 import { useSearchParams } from "react-router-dom";
 import LoadingComponent from '../LoadingComponent'; // Import the LoadingComponent component
 
-const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 const orcid_id = process.env.REACT_APP_ORCID_CLIENT_ID;
 const orcidUrl = process.env.REACT_APP_ORCID_URL;
 const serverUrl = process.env.REACT_APP_SERVER_URL;
 
-const onGoogleLoginFailure = (response) => {
-  console.log(response);
+const onGoogleLoginFailure = () => {
+  console.log("Google login failed");
 }
 
 const Login = () => {
@@ -64,10 +63,9 @@ const Login = () => {
 
   const minimumLoadingTime = 5000; //minimum loading tim 3 seconds
 
-  const onGoogleLoginSuccess = (response) => {
+  const onGoogleLoginSuccess = (credentialResponse) => {
     setLoading(true);
-    const idToken = response.tokenId;
-    console.log(idToken)
+    const idToken = credentialResponse.credential;
     dispatch(googleLogin(idToken))
       .unwrap()
       .then(() => {
@@ -130,11 +128,8 @@ const Login = () => {
             </Grid>
             <br />
             <GoogleLogin
-              clientId={googleClientId}
-              buttonText="Sign with Google"
               onSuccess={onGoogleLoginSuccess}
-              onFailure={onGoogleLoginFailure}
-              cookiePolicy={"single_host_origin"}
+              onError={onGoogleLoginFailure}
             /><br /><br />
             <a href={`${orcidUrl}/oauth/authorize?client_id=${orcid_id}&response_type=code&scope=/authenticate&redirect_uri=${serverUrl}/login`}>
               <Button
