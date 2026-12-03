@@ -198,8 +198,6 @@ STATIC_ROOT = "/var/www/bcoeditor/bco_api/bco_api/static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-CORS_ORIGIN_ALL_ALL = True
-
 # set to the origin so that JWT can make call-backs to verify
 ORIGIN = "http://localhost:8080"
 
