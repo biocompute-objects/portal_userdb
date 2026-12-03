@@ -112,16 +112,20 @@ export const register = createAsyncThunk(
   async ({ username, email, password }, thunkAPI) => {
     try {
       const userResponse = await AuthService.register(username, email, password);
-      const token = userResponse.data["token"]
-      const apiResponse = await AuthService.registerBcoDb(email, token)
-      thunkAPI.dispatch(setMessage(apiResponse.data.message));
-      return apiResponse.data;
+      const token = userResponse.data["token"];
+      try {
+        const apiResponse = await AuthService.registerBcoDb(email, token);
+        thunkAPI.dispatch(setMessage(apiResponse.data.message));
+      } catch {
+        thunkAPI.dispatch(setMessage("Account created. BCO database registration failed — you can add it later from your profile."));
+      }
+      return userResponse.data;
     } catch (error) {
       const message =
         (error.response &&
           error.response.data &&
           error.response.data.message) ||
-        error.message || JSON.stringify(error.response.data) ||
+        error.message || JSON.stringify(error.response?.data) ||
         error.toString();
       thunkAPI.dispatch(setMessage(message));
       return thunkAPI.rejectWithValue();
@@ -154,11 +158,15 @@ export const googleRegister = createAsyncThunk(
   async (data, thunkAPI) => {
     try {
       const authentication = await AuthService.googleRegister(data);
-      const token = authentication.data["token"]
-      const email = authentication.data["user"]["userinfo"]["email"]
-      const apiResponse = await AuthService.registerBcoDb(email, token)
-      thunkAPI.dispatch(setMessage(apiResponse.data.message));
-      return authentication
+      const token = authentication.data["token"];
+      const email = authentication.data["user"]["userinfo"]["email"];
+      try {
+        const apiResponse = await AuthService.registerBcoDb(email, token);
+        thunkAPI.dispatch(setMessage(apiResponse.data.message));
+      } catch {
+        thunkAPI.dispatch(setMessage("Account created. BCO database registration failed — you can add it later from your profile."));
+      }
+      return authentication;
     } catch (error) {
       const message =
         (error.response &&

@@ -7,28 +7,26 @@ import { register, googleRegister } from "../../slices/accountSlice";
 import { clearMessage } from "../../slices/messageSlice";
 import { MyTextField } from "../builder/specialFeilds";
 import { Button, Container, Grid, Typography } from "@mui/material";
-import { GoogleLogin } from "react-google-login";
+import { GoogleLogin } from "@react-oauth/google";
+import { jwtDecode } from "jwt-decode";
 
-const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID
-
-
-
-const onGoogleLoginFailure = (response) => {
-  console.log(response);
+const onGoogleLoginFailure = () => {
+  console.log("Google registration failed");
 }
 
 const Register = () => {
   const [successful, setSuccessful] = useState(false);
   const dispatch = useDispatch();
-  let navigate = useNavigate;
+  let navigate = useNavigate();
 
-  const onGoogleLoginSuccess = (response) => {
-    const data =  {
-      last_name: response.profileObj.familyName,
-      first_name: response.profileObj.givenName,
-      username: response.profileObj.givenName+response.profileObj.familyName,
-      email: response.profileObj.email,
-      token: response.tokenId
+  const onGoogleLoginSuccess = (credentialResponse) => {
+    const decoded = jwtDecode(credentialResponse.credential);
+    const data = {
+      last_name: decoded.family_name || "",
+      first_name: decoded.given_name || "",
+      username: ((decoded.given_name || "") + (decoded.family_name || "")).replace(/\s/g, ""),
+      email: decoded.email,
+      token: credentialResponse.credential
     }
     dispatch(googleRegister(data))
       .unwrap()
@@ -70,11 +68,9 @@ const Register = () => {
         <Typography variant="h4">Create a new BCO Portal account</Typography>
         <br/>
         <GoogleLogin
-          clientId={clientId}
-          buttonText="Create BCO Portal account with Google"
           onSuccess={onGoogleLoginSuccess}
-          onFailure={onGoogleLoginFailure}
-          cookiePolicy={"single_host_origin"}
+          onError={onGoogleLoginFailure}
+          text="signup_with"
         />
         <Typography variant="h5">Or</Typography>
         <Typography>Create your Portal credentials</Typography>
