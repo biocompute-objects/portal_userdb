@@ -6,6 +6,9 @@ After=network.target
 User=bco_api_user
 Group=nginx
 WorkingDirectory=/var/www/bcoeditor/argos/bco_api
+# Use the OS trust store: the certifi pinned in requirements.txt predates the
+# site certificate's root (SSL.com TLS RSA Root CA 2022), so HTTPS calls fail.
+Environment=REQUESTS_CA_BUNDLE=/etc/pki/tls/certs/ca-bundle.crt
 # Creates /run/argos-api (owner bco_api_user, group nginx) for the socket.
 RuntimeDirectory=argos-api
 RuntimeDirectoryMode=0750
