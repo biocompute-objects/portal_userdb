@@ -3,8 +3,9 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { setMessage } from "./messageSlice";
 import AuthService from "../services/auth.service";
+import { storageKey } from "../basePath";
 
-const user = JSON.parse(localStorage.getItem("user"));
+const user = JSON.parse(localStorage.getItem(storageKey("user")));
 
 export const forgotPassword = createAsyncThunk(
   "auth/forgot_password",
@@ -386,8 +387,8 @@ export const handleExpiredJWT = createAsyncThunk(
   "account/handleExpiredJWT",
   async () => {
     try {
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
+      localStorage.removeItem(storageKey("user"));
+      localStorage.removeItem(storageKey("token"));
       // global.window.location.reload()
       return "Logged out due to expired session"
     } catch (error) {

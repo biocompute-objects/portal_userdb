@@ -1,6 +1,7 @@
 // src/services/auth.servce.js
 
 import axios from "axios";
+import { storageKey } from "../basePath";
 
 const USERS_URL = process.env.REACT_APP_USERDB_URL;
 const BCODB_URL = process.env.REACT_APP_BCOAPI_URL;
@@ -32,8 +33,8 @@ const login = async (username, password) => {
     password,
   });
   if (response.data.token) {
-    localStorage.setItem("user", JSON.stringify(response.data.user));
-    localStorage.setItem("token", JSON.stringify(response.data.token));
+    localStorage.setItem(storageKey("user"), JSON.stringify(response.data.user));
+    localStorage.setItem(storageKey("token"), JSON.stringify(response.data.token));
   }
   return response.data;
 };
@@ -51,8 +52,8 @@ const googleLogin = async (idToken) => {
     }, { headers });
 
     if (response.data.token) {
-      localStorage.setItem("user", JSON.stringify(response.data.user));
-      localStorage.setItem("token", JSON.stringify(response.data.token));
+      localStorage.setItem(storageKey("user"), JSON.stringify(response.data.user));
+      localStorage.setItem(storageKey("token"), JSON.stringify(response.data.token));
     }
     return response.data;
   } catch (error) {
@@ -72,8 +73,8 @@ const googleRegister = async (data) => {
 const orcidLogIn = async (code) => {
   const response = await axios.get(`${USERS_URL}orcid/login/?code=${code}`)
   if (response.data.token) {
-    localStorage.setItem("user", JSON.stringify(response.data.user));
-    localStorage.setItem("token", JSON.stringify(response.data.token));
+    localStorage.setItem(storageKey("user"), JSON.stringify(response.data.user));
+    localStorage.setItem(storageKey("token"), JSON.stringify(response.data.token));
   }
   return response.data;
 }
@@ -82,12 +83,12 @@ const orcidAdd = async (code) => {
   const response = await axios.post(`${USERS_URL}orcid/add/?code=${code}`, {},
     {
       headers: {
-        "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+        "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
         "Content-Type": "application/json"
       }})
   if (response.data.token) {
-    localStorage.setItem("user", JSON.stringify(response.data.user));
-    localStorage.setItem("token", JSON.stringify(response.data.token));
+    localStorage.setItem(storageKey("user"), JSON.stringify(response.data.user));
+    localStorage.setItem(storageKey("token"), JSON.stringify(response.data.token));
   }
   return response.data;
 }
@@ -95,28 +96,28 @@ const orcidAdd = async (code) => {
 const orcidRemove = async () => {
   const response = await axios.post(`${USERS_URL}orcid/remove/`, {},{
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }})
   if (response.data.token) {
-    localStorage.setItem("user", JSON.stringify(response.data.user));
-    localStorage.setItem("token", JSON.stringify(response.data.token));
+    localStorage.setItem(storageKey("user"), JSON.stringify(response.data.user));
+    localStorage.setItem(storageKey("token"), JSON.stringify(response.data.token));
   }
   return response.data;
 }
 
 const logout = async () => {
   const response = await axios.post(USERS_URL + "auth/logout/", {
-    "token": JSON.parse(localStorage.getItem("token"))
+    "token": JSON.parse(localStorage.getItem(storageKey("token")))
   }, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   })
   
-  localStorage.removeItem("user");
-  localStorage.removeItem("token");
+  localStorage.removeItem(storageKey("user"));
+  localStorage.removeItem(storageKey("token"));
   global.window.location.reload();
   return response
 };
@@ -132,12 +133,12 @@ const account = async (data) => {
     "public": data.public,
   }, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
   if (response.data.token) {
-    localStorage.setItem("user", JSON.stringify(response.data.user));
+    localStorage.setItem(storageKey("user"), JSON.stringify(response.data.user));
   }
   return response.data;
 };
@@ -148,7 +149,7 @@ const changePassword = (data) => {
     new_password: data.new_password,
   }, {
     headers: {
-      "Authorization": `Bearer ${localStorage.getItem("token")}`,
+      "Authorization": `Bearer ${localStorage.getItem(storageKey("token"))}`,
       "Content-Type": "application/json"
     }
   })
@@ -180,7 +181,7 @@ const resetPassword = async ({newPassword, token}) => {
 const userInfo = async () => {
   const response = await axios.post(USERS_URL + "user_info/", {}, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
@@ -190,7 +191,7 @@ const userInfo = async () => {
 const searchBcodbUser = async ({username, public_hostname}) => {
   const response = await axios.get( `${public_hostname}/api/users/search/?username=${username}`, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
@@ -200,7 +201,7 @@ const searchBcodbUser = async ({username, public_hostname}) => {
 const searchBcodbAPI = async ({publicHostname, quickSearch}) => {
   const response = await axios.get( `${publicHostname}/api/objects/?contents=${quickSearch}`, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
@@ -250,13 +251,13 @@ const addBcoDb = async (data) => {
     data
   }, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
   if (response.data.token) {
-    localStorage.setItem("user", JSON.stringify(response.data.user));
-    localStorage.setItem("token", JSON.stringify(response.data.token));
+    localStorage.setItem(storageKey("user"), JSON.stringify(response.data.user));
+    localStorage.setItem(storageKey("token"), JSON.stringify(response.data.token));
     global.window.location.reload();
   }
   return response
@@ -268,7 +269,7 @@ const removeBcoDb = async (database) => {
     database
   },{
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
@@ -281,7 +282,7 @@ const resetToken = async (public_hostname, token) => {
     public_hostname, token
   },{
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });

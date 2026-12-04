@@ -1,6 +1,7 @@
 // services/bco.service.js
 
 import axios from "axios";
+import { storageKey } from "../basePath";
 
 const USERS_URL = process.env.REACT_APP_USERDB_URL;
 
@@ -13,7 +14,7 @@ const getExtension = async (schemaUrl) => {
 const getDraftBco = async (object_id) => {
   const response = await axios.get(object_id, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   })
@@ -25,7 +26,7 @@ const getTempDraftBco = async (queryString) => {
     "bco_id": queryString
   }, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
@@ -35,7 +36,7 @@ const getTempDraftBco = async (queryString) => {
 const getPubBco = async (object_id) => {
   const response = await axios.get(object_id, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   })
@@ -55,7 +56,7 @@ const createDraftBco = async (bcoURL, bcoObject, prefix, owner_group) => {
     ]
   }, {
     headers: {
-      "Authorization": `Token ${JSON.parse(localStorage.getItem("user"))["bcodbs"][0]["token"]}`,
+      "Authorization": `Token ${JSON.parse(localStorage.getItem(storageKey("user")))["bcodbs"][0]["token"]}`,
       "Content-Type": "application/json"
     }
   });
@@ -73,7 +74,7 @@ const updateDraftBco = async (bcoURL, bcoObject) => {
     ]
   }, {
     headers: {
-      "Authorization": `Token ${JSON.parse(localStorage.getItem("user"))["bcodbs"][0]["token"]}`,
+      "Authorization": `Token ${JSON.parse(localStorage.getItem(storageKey("user")))["bcodbs"][0]["token"]}`,
       "Content-Type": "application/json"
     }
   });
@@ -90,7 +91,7 @@ const publishDraftBco = async (prefix, bcoURL, bcoObject) => {
     ]
   }, {
     headers: {
-      "Authorization": `Token ${JSON.parse(localStorage.getItem("user"))["bcodbs"][0]["token"]}`,
+      "Authorization": `Token ${JSON.parse(localStorage.getItem(storageKey("user")))["bcodbs"][0]["token"]}`,
       "Content-Type": "application/json"
     }
   });

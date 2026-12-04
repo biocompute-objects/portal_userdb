@@ -18,6 +18,7 @@ import Resources from "./pages/Resources.js";
 import { jwtDecode } from "jwt-decode";
 import { handleExpiredJWT } from "./slices/accountSlice";
 import { setMessage } from "./slices/messageSlice.js";
+import { storageKey } from "./basePath";
 
 function setupTokenExpirationAlert(expirationTime, onExpireCallback) {
   const currentTime = Date.now() / 1000; // Convert milliseconds to seconds
@@ -35,7 +36,7 @@ function setupTokenExpirationAlert(expirationTime, onExpireCallback) {
 export default function Router() {
   const dispatch = useDispatch();
   const navigate = useNavigate()
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem(storageKey("token"));
   const isLoggedIn = useSelector((state) => state.account.isLoggedIn);
 
   useEffect(() => {

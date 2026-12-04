@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { updateDraftBco, createDraftBco, publishDraftBco } from "../slices/bcoSlice";
 import { removeEmptyValues } from "../components/builder/components";
 import "../App.css"
+import { appPathname } from "../basePath";
 
 const data = [
   {
@@ -118,7 +119,7 @@ export default function ObjectSideBar ({domain, setDomain}) {
       </Grid>
       <Grid item className='object-buttons'>
         {
-          (global.window.location.pathname === "/builder" && prefix !== null) ? (
+          (appPathname() === "/builder" && prefix !== null) ? (
             <div >
               <Button
                 variant="contained"

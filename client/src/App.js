@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 import Router from "./routes";
 import ReactGA from "react-ga4";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import { BASE_PATH } from "./basePath";
 
 function initializeReactGA() {
   const version = new Date().toISOString(); // Use the current timestamp as the version
@@ -29,7 +30,7 @@ function App() {
   initializeReactGA();
   return (
     <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
-      <BrowserRouter>
+      <BrowserRouter basename={BASE_PATH || undefined}>
         <Router />
       </BrowserRouter>
     </GoogleOAuthProvider>

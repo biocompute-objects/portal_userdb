@@ -16,9 +16,10 @@ import { deriveBco, updateBco, validateBco } from "../../slices/bcoSlice";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import { removeEmptyValues } from "../../components/builder/components";
+import { appPathname } from "../../basePath";
 
 export default function ToolsDropDown() {
-  const builderPage = (global.window.location.pathname === "/builder")
+  const builderPage = (appPathname() === "/builder")
   const BCODB_URL = process.env.REACT_APP_BCOAPI_URL;
   const navigate = useNavigate()
   const dispatch = useDispatch();

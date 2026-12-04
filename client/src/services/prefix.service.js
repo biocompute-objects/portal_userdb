@@ -1,4 +1,5 @@
 import axios from "axios";
+import { storageKey } from "../basePath";
 
 const USERS_URL = process.env.REACT_APP_USERDB_URL;
 const BCODB_URL = process.env.REACT_APP_BCOAPI_URL;
@@ -6,7 +7,7 @@ const BCODB_URL = process.env.REACT_APP_BCOAPI_URL;
 const searchPrefixRegistry = async (data) => {
   const response = await axios.get(`${USERS_URL}prefix/search/?name=${data[1]}&type=${data[0]}`, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
@@ -21,7 +22,7 @@ const registerPrefix = async (values) => {
     public_hostname: values.public_hostname
   }, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   });
@@ -32,7 +33,7 @@ const prefixList = async (bcodb) => {
   const response = await axios.post(`${bcodb}/api/prefixes/user/`, {
   }, {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   })
@@ -44,7 +45,7 @@ const prefixInfo = async (public_hostname, prefixName) => {
     prefixName
   ], {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   })
@@ -56,7 +57,7 @@ const prefixModify = async (returnData, public_hostname) => {
     returnData
   ], {
     headers: {
-      "Authorization": `Bearer ${JSON.parse(localStorage.getItem("token"))}`,
+      "Authorization": `Bearer ${JSON.parse(localStorage.getItem(storageKey("token")))}`,
       "Content-Type": "application/json"
     }
   })

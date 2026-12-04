@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { storageKey } from "../../basePath";
 
 const HelpPopup = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const showPopup = localStorage.getItem('showHelpPopup');
+    const showPopup = localStorage.getItem(storageKey('showHelpPopup'));
     if (showPopup !== 'false') {
       setIsVisible(true);
     }
@@ -19,7 +20,7 @@ const HelpPopup = () => {
   };
 
   const handleDontShowAgain = () => {
-    localStorage.setItem('showHelpPopup', 'false');
+    localStorage.setItem(storageKey('showHelpPopup'), 'false');
     setIsVisible(false);
   };
 

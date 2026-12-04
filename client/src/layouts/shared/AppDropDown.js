@@ -11,6 +11,7 @@ import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import IconButton from "@mui/joy/IconButton";
 import { Tooltip } from "@mui/material";
 import ArrowDropDown from "@mui/icons-material/ArrowDropDown";
+import { withBasePath } from "../../basePath";
 
 export default function APP() {
   return (
@@ -28,7 +29,7 @@ export default function APP() {
       <Menu>
         <MenuItem
           component="a"
-          href="/builder"
+          href={withBasePath("/builder")}
         >
           <ListItemDecorator>
             <ModeEditOutlineOutlinedIcon />
@@ -37,7 +38,7 @@ export default function APP() {
         </MenuItem>
         <MenuItem
           component="a"
-          href="/prefix"
+          href={withBasePath("/prefix")}
         >
           <ListItemDecorator>
             <GroupOutlinedIcon />
@@ -46,7 +47,7 @@ export default function APP() {
         </MenuItem>
         <MenuItem
           component="a"
-          href="/bcodbs"
+          href={withBasePath("/bcodbs")}
         >
           <ListItemDecorator>
             <SearchOutlinedIcon />
