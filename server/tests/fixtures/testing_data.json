@@ -735,12 +735,6 @@
                 "Can draft BCOs with prefix TEST",
                 "Can view BCOs with prefix TEST"
             ],
-            "": [
-                "bco_drafter",
-                "bco_publisher",
-                "test50",
-                "test_drafter"
-            ],
             "account_creation": "2022-05-10T20:50:39.093Z",
             "account_expiration": "",
             "last_update": "2023-10-06T19:01:03.861Z",
