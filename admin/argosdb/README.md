@@ -47,7 +47,6 @@ The only change to an existing file is one `include` line in
 
 ```bash
 sudo -iu bco_api_user
-set -euo pipefail
 A=/var/www/bcoeditor/argos
 mkdir -p $A/static/api $A/static/users
 git clone https://github.com/biocompute-objects/bco_api.git       $A/bco_api
