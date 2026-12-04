@@ -70,10 +70,46 @@ if secrets["GOOGLE_KEYS"]["DJANGO_GOOGLE_OAUTH2_CLIENT_SECRET"]:
 
 EMAIL_BACKEND = secrets["SERVER"]["EMAIL_BACKEND"]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+def _optional(key, default=None):
+    """An optional [SERVER] setting: environment variable first, then .secrets.
+
+    Returns `default` when absent or blank.
+    """
+    value = os.environ.get(key)
+    if value is None:
+        try:
+            value = secrets["SERVER"].get(key)
+        except KeyError:
+            value = None
+    return value.strip() if value and value.strip() else default
+
+
+def _optional_list(key, default):
+    value = _optional(key)
+    if value is None:
+        return list(default)
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+def _optional_bool(key, default):
+    value = _optional(key)
+    if value is None:
+        return default
+    if value.lower() in ("1", "true", "yes", "on"):
+        return True
+    if value.lower() in ("0", "false", "no", "off"):
+        return False
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(f"{key} must be True or False, not {value!r}")
+
+
+# SECURITY WARNING: don't run with debug turned on in production!
+# Defaults to True only to preserve the existing behaviour; set DEBUG=False.
+DEBUG = _optional_bool("DEBUG", True)
+
+ALLOWED_HOSTS = _optional_list("ALLOWED_HOSTS", ["*"])
 
 VERSION = secrets["SERVER"]["SERVER_VERSION"]
 
@@ -189,17 +225,47 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
 
-STATIC_URL = "/api/static/"
+STATIC_URL = _optional("STATIC_URL", "/api/static/")
 # STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
-STATIC_ROOT = "/var/www/bcoeditor/bco_api/bco_api/static/"
+STATIC_ROOT = _optional("STATIC_ROOT", "/var/www/bcoeditor/bco_api/bco_api/static/")
+
+# Serving under a URL prefix (e.g. /argosdb). nginx strips the prefix before
+# proxying; Django adds it back to the URLs it generates.
+FORCE_SCRIPT_NAME = _optional("FORCE_SCRIPT_NAME")
+
+# Separate cookie names/paths so two instances on one hostname don't collide.
+_COOKIE_PREFIX = _optional("COOKIE_PREFIX", "")
+_COOKIE_PATH = _optional("COOKIE_PATH", "/")
+SESSION_COOKIE_NAME = f"{_COOKIE_PREFIX}sessionid"
+CSRF_COOKIE_NAME = f"{_COOKIE_PREFIX}csrftoken"
+SESSION_COOKIE_PATH = _COOKIE_PATH
+CSRF_COOKIE_PATH = _COOKIE_PATH
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# set to the origin so that JWT can make call-backs to verify
-ORIGIN = "http://localhost:8080"
+# The `iss` of the JWTs this server issues. A BCODB verifies a token by calling
+# back to `<ORIGIN>/users/auth/verify/`, so this must be an address the BCODB
+# can reach that is served by *this* instance.
+ORIGIN = _optional("ORIGIN", "http://localhost:8080").rstrip("/")
+
+# Portal token issuers accepted by authentication.services
+# .CustomJSONWebTokenAuthentication. This server's own ORIGIN is always trusted.
+TRUSTED_PORTAL_ISSUERS = [
+    issuer.rstrip("/")
+    for issuer in _optional_list(
+        "TRUSTED_PORTAL_ISSUERS",
+        [
+            "http://localhost:8080",
+            "https://test.portal.biochemistry.gwu.edu",
+            "https://biocomputeobject.org",
+        ],
+    )
+]
+if ORIGIN not in TRUSTED_PORTAL_ISSUERS:
+    TRUSTED_PORTAL_ISSUERS.append(ORIGIN)
 
 CORS_ORIGIN_WHITELIST = (
     "http://localhost:3000",
@@ -212,7 +278,9 @@ CORS_ORIGIN_WHITELIST = (
     "https://accounts.google.com",
 )
 
-CSRF_TRUSTED_ORIGINS = ["https://*.biochemistry.gwu.edu", "https://*.127.0.0.1"]
+CSRF_TRUSTED_ORIGINS = _optional_list(
+    "CSRF_TRUSTED_ORIGINS", ["https://*.biochemistry.gwu.edu", "https://*.127.0.0.1"]
+)
 
 JWT_AUTH = {
     "JWT_RESPONSE_PAYLOAD_HANDLER": "authentication.services.custom_jwt_handler",

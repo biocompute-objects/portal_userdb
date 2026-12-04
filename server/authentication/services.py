@@ -67,11 +67,11 @@ class CustomJSONWebTokenAuthentication(BaseAuthentication):
                             "Please contact the site admin",
                         )
 
-                if unverified_payload["iss"] in [
-                    "http://localhost:8080",
-                    "https://test.portal.biochemistry.gwu.edu",
-                    "https://biocomputeobject.org",
-                ]:
+                issuer = unverified_payload.get("iss")
+                if (
+                    isinstance(issuer, str)
+                    and issuer.rstrip("/") in settings.TRUSTED_PORTAL_ISSUERS
+                ):
                     user = self.authenticate_portal(unverified_payload, token)
                     try:
                         return (user, token)
