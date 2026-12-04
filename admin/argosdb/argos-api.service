@@ -1,0 +1,22 @@
+[Unit]
+Description=argosdb BCODB API (gunicorn) - https://biocomputeobject.org/argosdb/api/
+After=network.target
+
+[Service]
+User=bco_api_user
+Group=nginx
+WorkingDirectory=/var/www/bcoeditor/argos/bco_api
+# Creates /run/argos-api (owner bco_api_user, group nginx) for the socket.
+RuntimeDirectory=argos-api
+RuntimeDirectoryMode=0750
+ExecStart=/var/www/bcoeditor/argos/bco_api/env/bin/gunicorn \
+    --workers 3 \
+    --bind unix:/run/argos-api/gunicorn.sock \
+    --access-logfile /var/log/gunicorn/argos_api_access.log \
+    --error-logfile /var/log/gunicorn/argos_api_error.log \
+    config.wsgi:application
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=argosdb portal user database (gunicorn) - https://biocomputeobject.org/argosdb/users/
+After=network.target
+
+[Service]
+User=bco_api_user
+Group=nginx
+WorkingDirectory=/var/www/bcoeditor/argos/portal_userdb/server
+# TCP rather than a socket: the BCODB API verifies portal tokens by calling
+# back to ORIGIN (http://127.0.0.1:8081) directly, bypassing nginx.
+ExecStart=/var/www/bcoeditor/argos/portal_userdb/server/env/bin/gunicorn \
+    --workers 3 \
+    --bind 127.0.0.1:8081 \
+    --access-logfile /var/log/gunicorn/argos_userdb_access.log \
+    --error-logfile /var/log/gunicorn/argos_userdb_error.log \
+    config.wsgi:application
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
